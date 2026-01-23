@@ -16,7 +16,7 @@ export default function Home() {
           <CardHeader className="text-center">
             <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-white p-2 text-primary">
               <Image 
-                src="https://upload.wikimedia.org/wikipedia/commons/c/c5/Logo_del_Gobierno_de_la_Ciudad_de_Buenos_Aires.svg"
+                src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Logo_de_la_Ciudad_de_Buenos_Aires_(2019).svg"
                 alt="Logo GCBA"
                 width={80}
                 height={80}

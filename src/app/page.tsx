@@ -22,7 +22,7 @@ export default function Home() {
                 className="object-contain"
               />
             </div>
-            <CardTitle className="font-headline text-3xl">presentismo</CardTitle>
+            <CardTitle className="font-headline text-3xl">PRESENTISMO DIGITAL</CardTitle>
           </CardHeader>
           <CardContent>
             <ClockItForm />

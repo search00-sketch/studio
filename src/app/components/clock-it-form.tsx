@@ -31,7 +31,6 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
-import { RequestFirebaseBackendTool } from "default_api";
 import { saveRegistration } from "@/lib/firebase/actions";
 import { useFirestore } from "@/firebase";
 

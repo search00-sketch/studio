@@ -1,0 +1,53 @@
+{
+  "entities": {
+    "registration": {
+      "title": "Registration",
+      "description": "A work shift registration.",
+      "type": "object",
+      "properties": {
+        "dni": {
+          "type": "string",
+          "description": "The DNI of the person."
+        },
+        "shift": {
+          "type": "string",
+          "description": "The type of shift (start or end).",
+          "enum": ["start", "end"]
+        },
+        "photo": {
+          "type": "string",
+          "description": "Data URL of the photo taken."
+        },
+        "location": {
+          "type": "object",
+          "properties": {
+            "latitude": {
+              "type": "number"
+            },
+            "longitude": {
+              "type": "number"
+            }
+          },
+          "required": ["latitude", "longitude"]
+        },
+        "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The timestamp of the registration."
+        }
+      },
+      "required": ["dni", "shift", "photo", "location", "createdAt"]
+    }
+  },
+  "auth": {
+    "providers": []
+  },
+  "firestore": {
+    "/registrations/{registrationId}": {
+      "schema": {
+        "$ref": "#/entities/registration"
+      },
+      "description": "Collection of work shift registrations."
+    }
+  }
+}

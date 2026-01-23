@@ -39,6 +39,12 @@ const nextConfig: NextConfig = {
         hostname: 'cdn.worldvectorlogo.com',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'www.buenosaires.gob.ar',
+        port: '',
+        pathname: '/**',
       }
     ],
   },

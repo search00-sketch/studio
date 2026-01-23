@@ -1,12 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import {
   Camera,
-  MapPin,
   Loader2,
   CheckCircle2,
   AlertCircle,
@@ -24,12 +23,17 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
-  RadioGroup,
-  RadioGroupItem,
-} from "@/components/ui/radio-group";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { cn } from "@/lib/utils";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import { RequestFirebaseBackendTool } from "default_api";
+import { saveRegistration } from "@/lib/firebase/actions";
+import { useFirestore } from "@/firebase";
 
 const formSchema = z.object({
   dni: z
@@ -49,16 +53,16 @@ type LocationState = {
 
 export function ClockItForm() {
   const { toast } = useToast();
+  const firestore = useFirestore();
+
   const [photo, setPhoto] = useState<string | null>(null);
-  const [isTakingPhoto, setIsTakingPhoto] = useState(false);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  
   const [location, setLocation] = useState<LocationState>(null);
-  const [isFetchingLocation, setIsFetchingLocation] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const photoPlaceholder = PlaceHolderImages.find(
-    (p) => p.id === "user-photo-placeholder"
-  );
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -67,52 +71,72 @@ export function ClockItForm() {
     },
   });
 
-  const handleTakePhoto = async () => {
-    setIsTakingPhoto(true);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    if (photoPlaceholder) {
-      setPhoto(photoPlaceholder.imageUrl);
-    }
-    setIsTakingPhoto(false);
-  };
-
-  const handleGetLocation = () => {
-    setIsFetchingLocation(true);
-    setLocationError(null);
-    setLocation(null);
-
-    if (!navigator.geolocation) {
-      setLocationError("La geolocalización no es soportada por su navegador.");
-      setIsFetchingLocation(false);
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocation({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        });
-        setIsFetchingLocation(false);
-      },
-      (error) => {
-        switch (error.code) {
-          case error.PERMISSION_DENIED:
-            setLocationError("Permiso de ubicación denegado.");
-            break;
-          case error.POSITION_UNAVAILABLE:
-            setLocationError("Información de ubicación no disponible.");
-            break;
-          case error.TIMEOUT:
-            setLocationError("Se agotó el tiempo para obtener la ubicación.");
-            break;
-          default:
-            setLocationError("Ocurrió un error desconocido.");
-            break;
-        }
-        setIsFetchingLocation(false);
+  useEffect(() => {
+    const getLocation = () => {
+      if (!navigator.geolocation) {
+        setLocationError("La geolocalización no es soportada por su navegador.");
+        return;
       }
-    );
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setLocation({
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+          });
+        },
+        (error) => {
+          switch (error.code) {
+            case error.PERMISSION_DENIED:
+              setLocationError("Permiso de ubicación denegado.");
+              break;
+            case error.POSITION_UNAVAILABLE:
+              setLocationError("Información de ubicación no disponible.");
+              break;
+            case error.TIMEOUT:
+              setLocationError("Se agotó el tiempo para obtener la ubicación.");
+              break;
+            default:
+              setLocationError("Ocurrió un error desconocido.");
+              break;
+          }
+        }
+      );
+    };
+    getLocation();
+  }, []);
+
+  useEffect(() => {
+    const getCameraPermission = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        setHasCameraPermission(true);
+
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      } catch (error) {
+        console.error('Error accessing camera:', error);
+        setHasCameraPermission(false);
+      }
+    };
+
+    getCameraPermission();
+  }, []);
+
+  const handleTakePhoto = () => {
+    if (videoRef.current && canvasRef.current) {
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const context = canvas.getContext('2d');
+      if (context) {
+        context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+        const dataUrl = canvas.toDataURL('image/jpeg');
+        setPhoto(dataUrl);
+      }
+    }
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -127,21 +151,29 @@ export function ClockItForm() {
     if (!location) {
       toast({
         title: "Error de validación",
-        description: "Por favor, obtenga su ubicación para continuar.",
+        description: "Por favor, active su ubicación para continuar.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (!firestore) {
+      toast({
+        title: "Error",
+        description: "No se pudo conectar a la base de datos.",
         variant: "destructive",
       });
       return;
     }
 
     setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
 
-    console.log({
-      ...values,
-      photoUrl: photo,
-      location,
+    saveRegistration(firestore, {
+      dni: values.dni,
+      shift: values.shift,
+      photo: photo,
+      location: location,
     });
-
+    
     toast({
       title: "Registro Exitoso",
       description: "Su jornada ha sido registrada correctamente.",
@@ -150,14 +182,12 @@ export function ClockItForm() {
 
     form.reset();
     setPhoto(null);
-    setLocation(null);
-    setLocationError(null);
     setIsSubmitting(false);
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <FormField
           control={form.control}
           name="dni"
@@ -182,32 +212,19 @@ export function ClockItForm() {
           control={form.control}
           name="shift"
           render={({ field }) => (
-            <FormItem className="space-y-3">
+            <FormItem>
               <FormLabel>Tipo de Jornada</FormLabel>
-              <FormControl>
-                <RadioGroup
-                  onValueChange={field.onChange}
-                  defaultValue={field.value}
-                  className="flex flex-col space-y-1"
-                >
-                  <FormItem className="flex items-center space-x-3 space-y-0">
-                    <FormControl>
-                      <RadioGroupItem value="start" />
-                    </FormControl>
-                    <FormLabel className="font-normal">
-                      Inicio de jornada
-                    </FormLabel>
-                  </FormItem>
-                  <FormItem className="flex items-center space-x-3 space-y-0">
-                    <FormControl>
-                      <RadioGroupItem value="end" />
-                    </FormControl>
-                    <FormLabel className="font-normal">
-                      Fin de jornada
-                    </FormLabel>
-                  </FormItem>
-                </RadioGroup>
-              </FormControl>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Seleccione una opción" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="start">Inicio de jornada</SelectItem>
+                  <SelectItem value="end">Fin de jornada</SelectItem>
+                </SelectContent>
+              </Select>
               <FormMessage />
             </FormItem>
           )}
@@ -215,73 +232,63 @@ export function ClockItForm() {
 
         <div className="space-y-4">
           <FormLabel>Foto de Perfil</FormLabel>
+          {hasCameraPermission === false && (
+             <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>Se requiere acceso a la cámara</AlertTitle>
+                <AlertDescription>
+                  Por favor, permita el acceso a la cámara en su navegador para usar esta función.
+                </AlertDescription>
+              </Alert>
+          )}
           <div className="flex items-center gap-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleTakePhoto}
-              disabled={isTakingPhoto}
-            >
-              {isTakingPhoto ? (
-                <Loader2 className="animate-spin" />
-              ) : (
-                <Camera />
-              )}
-              {photo ? 'Tomar de Nuevo' : 'Tomar Foto'}
-            </Button>
-            {photo && photoPlaceholder && (
-              <div className="relative h-20 w-20">
+            <div className="w-full space-y-2">
+                <video ref={videoRef} className="w-full aspect-video rounded-md bg-secondary" autoPlay muted playsInline />
+                <Button
+                  type="button"
+                  onClick={handleTakePhoto}
+                  disabled={hasCameraPermission !== true}
+                  className="w-full"
+                >
+                  <Camera />
+                  {photo ? 'Capturar de Nuevo' : 'Capturar Foto'}
+                </Button>
+            </div>
+            {photo && (
+              <div className="relative h-28 w-28 flex-shrink-0">
                 <Image
                   src={photo}
                   alt="User photo"
-                  data-ai-hint={photoPlaceholder.imageHint}
                   fill
                   className="rounded-full object-cover"
                 />
               </div>
             )}
           </div>
+          <canvas ref={canvasRef} className="hidden" />
         </div>
 
-        <div className="space-y-4">
-          <FormLabel>Ubicación</FormLabel>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleGetLocation}
-            disabled={isFetchingLocation}
-          >
-            {isFetchingLocation ? (
-              <Loader2 className="animate-spin" />
-            ) : (
-              <MapPin />
-            )}
-            Obtener Ubicación
-          </Button>
-          {location && (
-            <div className="flex items-center gap-2 rounded-md border border-accent/50 bg-accent/10 p-3 text-sm text-accent-foreground">
-              <CheckCircle2 className="h-5 w-5 text-accent" />
-              <div>
-                <p className="font-semibold">Ubicación capturada</p>
-                <p className="text-xs">
-                  Lat: {location.latitude.toFixed(4)}, Lon:{" "}
-                  {location.longitude.toFixed(4)}
-                </p>
+        <div className="space-y-2">
+            {location && (
+              <div className="flex items-center gap-2 rounded-md border border-accent/50 bg-accent/10 p-3 text-sm text-accent-foreground">
+                <CheckCircle2 className="h-5 w-5 text-accent" />
+                <div>
+                  <p className="font-semibold">Ubicación capturada</p>
+                </div>
               </div>
-            </div>
-          )}
-          {locationError && (
-            <div className="flex items-center gap-2 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
-              <AlertCircle className="h-5 w-5" />
-              <p>{locationError}</p>
-            </div>
-          )}
+            )}
+            {locationError && (
+              <div className="flex items-center gap-2 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
+                <AlertCircle className="h-5 w-5" />
+                <p>{locationError}</p>
+              </div>
+            )}
         </div>
 
         <Button
           type="submit"
           className="w-full"
-          disabled={isSubmitting}
+          disabled={isSubmitting || !photo || !location}
           size="lg"
         >
           {isSubmitting && <Loader2 className="animate-spin" />}

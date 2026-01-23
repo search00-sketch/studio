@@ -6,7 +6,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { ClockItForm } from '@/app/components/clock-it-form';
-import { Clock } from 'lucide-react';
+import Image from 'next/image';
 
 export default function Home() {
   return (
@@ -14,10 +14,16 @@ export default function Home() {
       <div className="w-full max-w-md">
         <Card className="shadow-2xl">
           <CardHeader className="text-center">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Clock className="h-8 w-8" />
+            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-white p-2 text-primary">
+              <Image 
+                src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Logo_del_Gobierno_de_la_Ciudad_de_Buenos_Aires_2023.svg/1200px-Logo_del_Gobierno_de_la_Ciudad_de_Buenos_Aires_2023.svg.png"
+                alt="Logo GCBA"
+                width={80}
+                height={80}
+                className="object-contain"
+              />
             </div>
-            <CardTitle className="font-headline text-3xl">ClockIt</CardTitle>
+            <CardTitle className="font-headline text-3xl">Presentismo digital</CardTitle>
             <CardDescription>
               Registre su jornada laboral de forma rápida y segura.
             </CardDescription>

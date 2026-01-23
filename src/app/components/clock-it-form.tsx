@@ -267,17 +267,6 @@ export function ClockItForm() {
           <canvas ref={canvasRef} className="hidden" />
         </div>
 
-        <div className="space-y-2">
-            {location && (
-              <div className="flex items-center gap-2 rounded-md border border-accent/50 bg-accent/10 p-3 text-sm text-accent-foreground">
-                <CheckCircle2 className="h-5 w-5 text-accent" />
-                <div>
-                  <p className="font-semibold">Ubicación capturada</p>
-                </div>
-              </div>
-            )}
-        </div>
-
         <Button
           type="submit"
           className="w-full"

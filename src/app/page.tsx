@@ -4,9 +4,12 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from '@/components/ui/card';
 import { ClockItForm } from '@/app/components/clock-it-form';
 import Image from 'next/image';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
 export default function Home() {
   return (
@@ -31,6 +34,11 @@ export default function Home() {
           <CardContent>
             <ClockItForm />
           </CardContent>
+          <CardFooter>
+            <Button asChild variant="secondary" className="w-full">
+              <Link href="/registrations">Ver registros</Link>
+            </Button>
+          </CardFooter>
         </Card>
       </div>
     </main>

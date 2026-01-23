@@ -7,10 +7,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Allow creating new registrations for any user.
+    // Allow creating and reading new registrations for any user.
     // This is insecure and should be locked down in a real application.
     match /registrations/{registrationId} {
       allow create: if true;
+      allow read: if true;
     }
   }
 }

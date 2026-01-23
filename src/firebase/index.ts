@@ -15,6 +15,8 @@ export {
 } from './provider';
 
 export {FirebaseClientProvider} from './client-provider';
+export {useCollection} from './firestore/use-collection';
+export {useDoc} from './firestore/use-doc';
 
 export interface Firebase {
   app: FirebaseApp;

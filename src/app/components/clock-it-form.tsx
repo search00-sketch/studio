@@ -142,33 +142,25 @@ export function ClockItForm() {
     setIsSubmitting(true);
 
     try {
-      const response = await saveRegistration({
+      await saveRegistration({
         dni: values.dni,
         shift: values.shift,
         photo: photo,
         location: location,
       });
 
-      if (response.ok) {
-        toast({
-          title: "Registro Exitoso",
-          description: "Su jornada ha sido registrada correctamente.",
-          className: "bg-accent text-accent-foreground border-accent",
-        });
+      toast({
+        title: "Registro Exitoso",
+        description: "Su jornada ha sido registrada correctamente.",
+        className: "bg-accent text-accent-foreground border-accent",
+      });
     
-        form.reset();
-        setPhoto(null);
-      } else {
-        toast({
-          title: "Error en el Registro",
-          description: "Hubo un problema al guardar su registro. Intente nuevamente.",
-          variant: "destructive",
-        });
-      }
+      form.reset();
+      setPhoto(null);
     } catch(e) {
       toast({
-        title: "Error de Red",
-        description: "No se pudo conectar al servidor. Revise su conexión a internet.",
+        title: "Error en el Registro",
+        description: "Hubo un problema al guardar su registro. Intente nuevamente.",
         variant: "destructive",
       });
     } finally {

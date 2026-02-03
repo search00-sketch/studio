@@ -7,8 +7,6 @@ import { z } from "zod";
 import {
   Camera,
   Loader2,
-  CheckCircle2,
-  AlertCircle,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -32,7 +30,8 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { saveRegistration } from "@/lib/firebase/actions";
-import { useFirestore } from "@/firebase";
+import { AlertCircle } from "lucide-react";
+
 
 const formSchema = z.object({
   dni: z
@@ -52,7 +51,6 @@ type LocationState = {
 
 export function ClockItForm() {
   const { toast } = useToast();
-  const firestore = useFirestore();
 
   const [photo, setPhoto] = useState<string | null>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -140,33 +138,42 @@ export function ClockItForm() {
       });
       return;
     }
-    if (!firestore) {
-      toast({
-        title: "Error",
-        description: "No se pudo conectar a la base de datos.",
-        variant: "destructive",
-      });
-      return;
-    }
 
     setIsSubmitting(true);
 
-    saveRegistration(firestore, {
-      dni: values.dni,
-      shift: values.shift,
-      photo: photo,
-      location: location,
-    });
-    
-    toast({
-      title: "Registro Exitoso",
-      description: "Su jornada ha sido registrada correctamente.",
-      className: "bg-accent text-accent-foreground border-accent",
-    });
+    try {
+      const response = await saveRegistration({
+        dni: values.dni,
+        shift: values.shift,
+        photo: photo,
+        location: location,
+      });
 
-    form.reset();
-    setPhoto(null);
-    setIsSubmitting(false);
+      if (response.ok) {
+        toast({
+          title: "Registro Exitoso",
+          description: "Su jornada ha sido registrada correctamente.",
+          className: "bg-accent text-accent-foreground border-accent",
+        });
+    
+        form.reset();
+        setPhoto(null);
+      } else {
+        toast({
+          title: "Error en el Registro",
+          description: "Hubo un problema al guardar su registro. Intente nuevamente.",
+          variant: "destructive",
+        });
+      }
+    } catch(e) {
+      toast({
+        title: "Error de Red",
+        description: "No se pudo conectar al servidor. Revise su conexión a internet.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (

@@ -1,12 +1,4 @@
 'use client';
-import {
-  addDoc,
-  collection,
-  serverTimestamp,
-  type Firestore,
-} from 'firebase/firestore';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
 
 export interface Registration {
   dni: string;
@@ -16,26 +8,25 @@ export interface Registration {
     latitude: number;
     longitude: number;
   };
-  createdAt?: any;
+  createdAt?: string;
 }
 
-export const saveRegistration = (
-  db: Firestore,
+export const saveRegistration = async (
   registration: Omit<Registration, 'createdAt'>
 ) => {
-  const registrationsCol = collection(db, 'registrations');
+  // TODO: Reemplace esta URL con la de su API.
+  const API_ENDPOINT = 'https://your-api-endpoint.com/registrations';
+
   const registrationWithTimestamp = {
     ...registration,
-    createdAt: serverTimestamp(),
+    createdAt: new Date().toISOString(),
   };
 
-  addDoc(registrationsCol, registrationWithTimestamp)
-    .catch(async (serverError) => {
-      const permissionError = new FirestorePermissionError({
-        path: registrationsCol.path,
-        operation: 'create',
-        requestResourceData: registration,
-      });
-      errorEmitter.emit('permission-error', permissionError);
-    });
+  return fetch(API_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(registrationWithTimestamp),
+  });
 };

@@ -1,0 +1,11 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /registrations/{imageName} {
+      // For this prototype, allow anyone to read/write images.
+      // In a real app, you would lock this down to authenticated users
+      // and validate the upload.
+      allow read, write: if true;
+    }
+  }
+}

@@ -32,7 +32,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { saveRegistration } from "@/lib/firebase/actions";
-import { useFirestore } from "@/firebase";
+import { useFirestore, useStorage } from "@/firebase";
 
 const formSchema = z.object({
   dni: z
@@ -53,6 +53,7 @@ type LocationState = {
 export function ClockItForm() {
   const { toast } = useToast();
   const firestore = useFirestore();
+  const storage = useStorage();
 
   const [photo, setPhoto] = useState<string | null>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -60,7 +61,6 @@ export function ClockItForm() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   
   const [location, setLocation] = useState<LocationState>(null);
-  const [locationError, setLocationError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -73,7 +73,6 @@ export function ClockItForm() {
   useEffect(() => {
     const getLocation = () => {
       if (!navigator.geolocation) {
-        setLocationError("La geolocalización no es soportada por su navegador.");
         return;
       }
 
@@ -85,20 +84,7 @@ export function ClockItForm() {
           });
         },
         (error) => {
-          switch (error.code) {
-            case error.PERMISSION_DENIED:
-              setLocationError("Permiso de ubicación denegado.");
-              break;
-            case error.POSITION_UNAVAILABLE:
-              setLocationError("Información de ubicación no disponible.");
-              break;
-            case error.TIMEOUT:
-              setLocationError("Se agotó el tiempo para obtener la ubicación.");
-              break;
-            default:
-              setLocationError("Ocurrió un error desconocido.");
-              break;
-          }
+          // Error handling is removed as per user request.
         }
       );
     };
@@ -155,10 +141,10 @@ export function ClockItForm() {
       });
       return;
     }
-    if (!firestore) {
+    if (!firestore || !storage) {
       toast({
         title: "Error",
-        description: "No se pudo conectar a la base de datos.",
+        description: "No se pudo conectar a la base de datos o al almacenamiento.",
         variant: "destructive",
       });
       return;
@@ -166,7 +152,7 @@ export function ClockItForm() {
 
     setIsSubmitting(true);
 
-    saveRegistration(firestore, {
+    saveRegistration(firestore, storage, {
       dni: values.dni,
       shift: values.shift,
       photo: photo,

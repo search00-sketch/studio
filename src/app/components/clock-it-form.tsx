@@ -32,7 +32,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { saveRegistration } from "@/lib/firebase/actions";
-import { useFirestore, useStorage } from "@/firebase";
+import { useFirestore } from "@/firebase";
 
 const formSchema = z.object({
   dni: z
@@ -53,7 +53,6 @@ type LocationState = {
 export function ClockItForm() {
   const { toast } = useToast();
   const firestore = useFirestore();
-  const storage = useStorage();
 
   const [photo, setPhoto] = useState<string | null>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -141,10 +140,10 @@ export function ClockItForm() {
       });
       return;
     }
-    if (!firestore || !storage) {
+    if (!firestore) {
       toast({
         title: "Error",
-        description: "No se pudo conectar a la base de datos o al almacenamiento.",
+        description: "No se pudo conectar a la base de datos.",
         variant: "destructive",
       });
       return;
@@ -152,7 +151,7 @@ export function ClockItForm() {
 
     setIsSubmitting(true);
 
-    saveRegistration(firestore, storage, {
+    saveRegistration(firestore, {
       dni: values.dni,
       shift: values.shift,
       photo: photo,

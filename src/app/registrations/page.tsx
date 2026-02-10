@@ -104,13 +104,14 @@ export default function RegistrationsPage() {
                                     <TableRow key={reg.id}>
                                         <TableCell className="font-medium">{reg.registrationId}</TableCell>
                                         <TableCell>
-                                            <Image
-                                                src={reg.photo}
-                                                alt={`Foto de ${reg.dni}`}
-                                                width={60}
-                                                height={60}
-                                                className="rounded-full object-cover"
-                                            />
+                                            <div className="relative h-16 w-16">
+                                                <Image
+                                                    src={reg.photo}
+                                                    alt={`Foto de ${reg.dni}`}
+                                                    fill
+                                                    className="rounded-full object-cover"
+                                                />
+                                            </div>
                                         </TableCell>
                                         <TableCell>{reg.dni}</TableCell>
                                         <TableCell>{getShiftLabel(reg.shift)}</TableCell>

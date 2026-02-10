@@ -2,7 +2,6 @@
 
 import { initializeFirebase } from '@/firebase';
 import { collection, serverTimestamp, runTransaction, doc, setDoc } from 'firebase/firestore';
-import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 
 export interface Registration {
   registrationId?: number;
@@ -19,9 +18,9 @@ export interface Registration {
 export const saveRegistration = async (
   registration: Omit<Registration, 'createdAt' | 'registrationId'>
 ) => {
-    const { firestore, storage } = initializeFirebase();
-    if (!firestore || !storage) {
-        throw new Error("Firestore and Storage are not initialized.");
+    const { firestore } = initializeFirebase();
+    if (!firestore) {
+        throw new Error("Firestore is not initialized.");
     }
 
     const counterRef = doc(firestore, 'counters', 'registrations');
@@ -34,17 +33,10 @@ export const saveRegistration = async (
         return newId;
     });
 
-    // Step 2: Upload the image to Firebase Storage using the new ID
-    const dataUrl = registration.photo;
-    const storageRef = ref(storage, `registrations/${nextId}.jpg`);
-    await uploadString(storageRef, dataUrl, 'data_url');
-    const imageUrl = await getDownloadURL(storageRef);
-
-    // Step 3: Save the complete registration data (with the new image URL) to Firestore
+    // Step 2: Save the complete registration data (with base64 image) to Firestore
     const newRegistrationRef = doc(firestore, 'registrations', String(nextId));
     const registrationWithTimestamp = {
-        ...registration,
-        photo: imageUrl, // Save the public URL from Firebase Storage
+        ...registration, // This includes the base64 photo dataURL
         registrationId: nextId,
         createdAt: serverTimestamp(),
     };

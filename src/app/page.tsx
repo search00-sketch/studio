@@ -15,7 +15,7 @@ export default function Home() {
           <CardHeader className="text-center">
             <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-white p-2 text-primary">
               <Image 
-                src="https://i.imgur.com/8cW4y3z.png"
+                src="https://i.imgur.com/AsSHhJW.jpeg"
                 alt="Logo"
                 width={80}
                 height={80}

@@ -15,8 +15,8 @@ export default function Home() {
           <CardHeader className="text-center">
             <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-white p-2 text-primary">
               <Image 
-                src="https://www.buenosaires.gob.ar/sites/default/files/media/image/2019/07/22/a9270564673a5a753174241647863119.png"
-                alt="Logo GCBA"
+                src="https://i.imgur.com/8cW4y3z.png"
+                alt="Logo"
                 width={80}
                 height={80}
                 className="object-contain"

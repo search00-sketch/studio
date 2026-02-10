@@ -45,6 +45,12 @@ const nextConfig: NextConfig = {
         hostname: 'www.buenosaires.gob.ar',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'iimg.live',
+        port: '',
+        pathname: '/**',
       }
     ],
   },

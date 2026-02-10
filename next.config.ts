@@ -48,7 +48,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'i.iimg.live',
+        hostname: 'firebasestorage.googleapis.com',
         port: '',
         pathname: '/**',
       },

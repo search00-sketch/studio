@@ -142,13 +142,20 @@ export function ClockItForm() {
     setIsSubmitting(true);
 
     try {
-      await saveRegistration({
-        dni: values.dni,
-        shift: values.shift,
-        photo: photo,
-        location: location,
-      });
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("La operación tardó demasiado y fue cancelada.")), 20000) // 20 second timeout
+      );
 
+      await Promise.race([
+        saveRegistration({
+          dni: values.dni,
+          shift: values.shift,
+          photo: photo,
+          location: location,
+        }),
+        timeoutPromise
+      ]);
+      
       toast({
         title: "Registro Exitoso",
         description: "Su jornada ha sido registrada correctamente.",
@@ -157,10 +164,10 @@ export function ClockItForm() {
     
       form.reset();
       setPhoto(null);
-    } catch(e) {
+    } catch(e: any) {
       toast({
         title: "Error en el Registro",
-        description: "Hubo un problema al guardar su registro. Intente nuevamente.",
+        description: e.message || "Hubo un problema al guardar su registro. Intente nuevamente.",
         variant: "destructive",
       });
     } finally {

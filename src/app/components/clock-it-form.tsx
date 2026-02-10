@@ -39,7 +39,7 @@ const formSchema = z.object({
     .min(7, "El DNI debe tener entre 7 y 8 dígitos.")
     .max(8, "El DNI debe tener entre 7 y 8 dígitos.")
     .regex(/^[0-9]+$/, "El DNI solo puede contener números."),
-  shift: z.enum(["start", "end"], {
+  shift: z.enum(["start", "end", "half"], {
     required_error: "Debe seleccionar si es inicio o fin de jornada.",
   }),
 });
@@ -206,6 +206,7 @@ export function ClockItForm() {
                 <SelectContent>
                   <SelectItem value="start">Inicio de jornada</SelectItem>
                   <SelectItem value="end">Fin de jornada</SelectItem>
+                  <SelectItem value="half">Media jornada</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />

@@ -22,7 +22,7 @@ type Registration = {
     id: string;
     registrationId: number;
     dni: string;
-    shift: 'start' | 'end';
+    shift: 'start' | 'end' | 'half';
     photo: string;
     location: {
         latitude: number;
@@ -38,6 +38,19 @@ export default function RegistrationsPage() {
   const firestore = useFirestore();
   const registrationsQuery = firestore ? query(collection(firestore, 'registrations'), orderBy('registrationId', 'desc')) : null;
   const { data: registrations, loading, error } = useCollection<Registration>(registrationsQuery);
+
+  const getShiftLabel = (shift: Registration['shift']) => {
+    switch (shift) {
+      case 'start':
+        return 'Inicio';
+      case 'end':
+        return 'Fin';
+      case 'half':
+        return 'Media Jornada';
+      default:
+        return 'N/A';
+    }
+  };
 
   return (
     <main className="flex min-h-screen w-full flex-col items-center bg-background p-4 font-body">
@@ -100,7 +113,7 @@ export default function RegistrationsPage() {
                                             />
                                         </TableCell>
                                         <TableCell>{reg.dni}</TableCell>
-                                        <TableCell>{reg.shift === 'start' ? 'Inicio' : 'Fin'}</TableCell>
+                                        <TableCell>{getShiftLabel(reg.shift)}</TableCell>
                                         <TableCell>
                                             {reg.createdAt ? format(new Date(reg.createdAt.seconds * 1000), "dd/MM/yyyy HH:mm:ss") : 'N/A'}
                                         </TableCell>

@@ -9,7 +9,7 @@ import { FirestorePermissionError } from '@/firebase/errors';
 export interface Registration {
   registrationId?: number;
   dni: string;
-  shift: 'start' | 'end';
+  shift: 'start' | 'end' | 'half';
   photo: string;
   location: {
     latitude: number;

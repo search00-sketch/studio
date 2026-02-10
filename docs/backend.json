@@ -16,7 +16,7 @@
         "shift": {
           "type": "string",
           "description": "The type of shift (start or end).",
-          "enum": ["start", "end"]
+          "enum": ["start", "end", "half"]
         },
         "photo": {
           "type": "string",

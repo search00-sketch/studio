@@ -142,19 +142,12 @@ export function ClockItForm() {
     setIsSubmitting(true);
 
     try {
-      const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error("La operación tardó demasiado y fue cancelada.")), 20000) // 20 second timeout
-      );
-
-      await Promise.race([
-        saveRegistration({
-          dni: values.dni,
-          shift: values.shift,
-          photo: photo,
-          location: location,
-        }),
-        timeoutPromise
-      ]);
+      await saveRegistration({
+        dni: values.dni,
+        shift: values.shift,
+        photo: photo,
+        location: location,
+      });
       
       toast({
         title: "Registro Exitoso",

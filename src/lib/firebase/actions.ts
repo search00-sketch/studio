@@ -1,12 +1,13 @@
 'use client';
 
 import { initializeFirebase } from '@/firebase';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { collection, serverTimestamp, runTransaction, doc } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
 
 export interface Registration {
+  registrationId?: number;
   dni: string;
   shift: 'start' | 'end';
   photo: string;
@@ -14,32 +15,49 @@ export interface Registration {
     latitude: number;
     longitude: number;
   };
-  createdAt?: string;
+  createdAt?: any;
 }
 
 export const saveRegistration = async (
-  registration: Omit<Registration, 'createdAt'>
+  registration: Omit<Registration, 'createdAt' | 'registrationId'>
 ) => {
     const { firestore } = initializeFirebase();
     if (!firestore) {
         throw new Error("Firestore is not initialized.");
     }
 
-    const registrationWithTimestamp = {
-        ...registration,
-        createdAt: serverTimestamp(),
-    };
+    const counterRef = doc(firestore, 'counters', 'registrations');
     
-    const registrationsCollection = collection(firestore, 'registrations');
-
     try {
-        const docRef = await addDoc(registrationsCollection, registrationWithTimestamp);
-        return docRef;
+        const newDocRef = await runTransaction(firestore, async (transaction) => {
+            const counterDoc = await transaction.get(counterRef);
+            
+            let nextId = 1;
+            if (counterDoc.exists()) {
+                nextId = counterDoc.data().currentId + 1;
+            }
+
+            const newRegistrationRef = doc(firestore, 'registrations', String(nextId));
+
+            const registrationWithTimestamp = {
+                ...registration,
+                registrationId: nextId,
+                createdAt: serverTimestamp(),
+            };
+
+            transaction.set(newRegistrationRef, registrationWithTimestamp);
+            transaction.set(counterRef, { currentId: nextId });
+            
+            return newRegistrationRef;
+        });
+
+        return newDocRef;
+
     } catch(serverError: any) {
         const permissionError = new FirestorePermissionError({
-            path: registrationsCollection.path,
+            path: 'registrations', // The path is dynamic, so we use the collection name.
             operation: 'create',
-            requestResourceData: registrationWithTimestamp,
+            requestResourceData: registration,
         });
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;

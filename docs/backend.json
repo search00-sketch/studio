@@ -5,6 +5,10 @@
       "description": "A work shift registration.",
       "type": "object",
       "properties": {
+        "registrationId": {
+          "type": "number",
+          "description": "Sequential and consecutive registration ID."
+        },
         "dni": {
           "type": "string",
           "description": "The DNI of the person."
@@ -36,7 +40,19 @@
             "description": "The timestamp of the registration."
         }
       },
-      "required": ["dni", "shift", "photo", "location", "createdAt"]
+      "required": ["registrationId", "dni", "shift", "photo", "location", "createdAt"]
+    },
+    "counter": {
+        "title": "Counter",
+        "description": "A document to store a sequential counter.",
+        "type": "object",
+        "properties": {
+            "currentId": {
+                "type": "number",
+                "description": "The last used ID for a collection."
+            }
+        },
+        "required": ["currentId"]
     }
   },
   "auth": {
@@ -48,6 +64,12 @@
         "$ref": "#/entities/registration"
       },
       "description": "Collection of work shift registrations."
+    },
+    "/counters/registrations": {
+        "schema": {
+            "$ref": "#/entities/counter"
+        },
+        "description": "Counter for the registrations collection to provide sequential IDs."
     }
   }
 }

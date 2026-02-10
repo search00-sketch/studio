@@ -13,5 +13,11 @@ service cloud.firestore {
       allow create: if true;
       allow read: if true;
     }
+
+    // Allow reading and writing the registrations counter for sequential IDs.
+    // This is insecure and should be locked down in a real application.
+    match /counters/registrations {
+      allow read, write: if true;
+    }
   }
 }

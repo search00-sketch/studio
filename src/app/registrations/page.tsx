@@ -20,6 +20,7 @@ import { format } from 'date-fns';
 
 type Registration = {
     id: string;
+    registrationId: number;
     dni: string;
     shift: 'start' | 'end';
     photo: string;
@@ -35,7 +36,7 @@ type Registration = {
 
 export default function RegistrationsPage() {
   const firestore = useFirestore();
-  const registrationsQuery = firestore ? query(collection(firestore, 'registrations'), orderBy('createdAt', 'desc')) : null;
+  const registrationsQuery = firestore ? query(collection(firestore, 'registrations'), orderBy('registrationId', 'desc')) : null;
   const { data: registrations, loading, error } = useCollection<Registration>(registrationsQuery);
 
   return (
@@ -77,6 +78,7 @@ export default function RegistrationsPage() {
                         <Table>
                             <TableHeader>
                                 <TableRow>
+                                    <TableHead>ID</TableHead>
                                     <TableHead>Foto</TableHead>
                                     <TableHead>DNI</TableHead>
                                     <TableHead>Tipo de Jornada</TableHead>
@@ -87,6 +89,7 @@ export default function RegistrationsPage() {
                             <TableBody>
                                 {registrations.map((reg) => (
                                     <TableRow key={reg.id}>
+                                        <TableCell className="font-medium">{reg.registrationId}</TableCell>
                                         <TableCell>
                                             <Image
                                                 src={reg.photo}

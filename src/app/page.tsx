@@ -13,12 +13,12 @@ export default function Home() {
       <div className="w-full max-w-md">
         <Card className="shadow-2xl">
           <CardHeader className="text-center">
-            <div className="mx-auto mb-4 flex h-[120px] w-[120px] items-center justify-center rounded-full bg-white p-2 text-primary">
+            <div className="mx-auto mb-4 flex h-[180px] w-[180px] items-center justify-center rounded-full bg-white p-2 text-primary">
               <Image 
                 src="https://i.imgur.com/AsSHhJW.jpeg"
                 alt="Logo"
-                width={120}
-                height={120}
+                width={180}
+                height={180}
                 className="object-contain"
               />
             </div>
